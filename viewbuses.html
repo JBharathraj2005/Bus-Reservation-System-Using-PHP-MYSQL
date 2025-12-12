@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>View Buses</title>
+    <style>
+        table {
+            width: 80%;
+            margin: 50px auto;
+            border-collapse: collapse;
+        }
+        th, td {
+            padding: 12px;
+            text-align: center;
+            border: 1px solid black;
+        }
+        th {
+            background: #3f87a6;
+            color: white;
+        }
+        button {
+            padding: 8px 12px;
+            background-color: green;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        nav {
+            background-color: #333;
+            padding: 10px;
+            text-align: right;
+        }
+        nav a {
+            color: white;
+            margin-left: 20px;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <span style="float:left; color:white;">Welcome, <span id="username"></span></span>
+        <a href="#" onclick="logout()">Logout</a>
+    </nav>
+
+    <h3 style="text-align:center;">Available Buses</h3>
+
+    <table id="busesTable">
+        <tr>
+            <th>ID</th>
+            <th>Bus Number</th>
+            <th>Route</th>
+            <th>Departure</th>
+            <th>Arrival</th>
+            <th>Seats Available</th>
+            <th>Action</th>
+        </tr>
+    </table>
+
+    <script>
+        const username = localStorage.getItem("username");
+        const isLoggedIn = localStorage.getItem("isLoggedIn");
+
+        if (!isLoggedIn || !username) {
+            alert("Please log in first.");
+            window.location.href = "login.html";
+        } else {
+            document.getElementById("username").textContent = username;
+        }
+
+        function logout() {
+            localStorage.removeItem("isLoggedIn");
+            localStorage.removeItem("username");
+            window.location.href = "login.html";
+        }
+
+        fetch("viewbuses.php")
+            .then(res => res.json())
+            .then(data => {
+                const table = document.getElementById("busesTable");
+                data.forEach(bus => {
+                    const row = document.createElement("tr");
+                    row.innerHTML = `
+                        <td>${bus.id}</td>
+                        <td>${bus.bus_number}</td>
+                        <td>${bus.route}</td>
+                        <td>${bus.departure_time}</td>
+                        <td>${bus.arrival_time}</td>
+                        <td>${bus.seats_available}</td>
+                        <td>
+                            ${bus.seats_available > 0 
+                                ? `<button onclick="bookNow(${bus.id})">Book Now</button>` 
+                                : `<span style="color: red;">Full</span>`}
+                        </td>
+                    `;
+                    table.appendChild(row);
+                });
+            })
+            .catch(() => {
+                alert("Could not load buses");
+            });
+
+        function bookNow(busId) {
+            alert("Booking bus ID: " + busId);
+            // Future: Send booking request to backend
+        }
+    </script>
+
+</body>
+</html>

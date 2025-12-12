@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Login</title>
+  <link rel="stylesheet" href="login.css" />
+</head>
+<body>
+  <form class="log-in">
+    <center><h1>Login</h1></center>
+    <label for="email">Email</label>
+    <input type="text" id="email" name="email" required placeholder="Type your email">
+    <label for="password">Password</label>
+    <input type="password" id="password" name="password" required placeholder="Type your password">
+    <button type="submit">Login</button>
+    <p>Don't have an account? <a href="register.html">Register</a></p>
+  </form>
+
+  <script>
+    document.querySelector("form").addEventListener("submit", function (e) {
+      e.preventDefault();
+
+      const formData = new FormData(e.target);
+
+      fetch("login.php", {
+        method: "POST",
+        body: formData
+      })
+      .then(response => response.json())
+      .then(data => {
+        if (data.status === "success") {
+          localStorage.setItem("isLoggedIn", "true");
+          localStorage.setItem("username", data.username);
+          window.location.href = "viewbuses.html";
+        } else {
+          alert("Invalid credentials!");
+        }
+      })
+      .catch(error => {
+        console.error("Error:", error);
+        alert("An error occurred.");
+      });
+    });
+  </script>
+</body>
+</html>
